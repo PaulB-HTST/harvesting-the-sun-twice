@@ -110,6 +110,7 @@ input,select,button{font-family:var(--font-sans)}
 .lbl{font-size:11px;color:var(--color-text-secondary);margin-bottom:3px}
 .sm{font-size:10px;color:var(--color-text-tertiary);line-height:1.4;margin-top:2px}
 .big{font-size:24px;font-weight:500;font-family:var(--font-mono);line-height:1.1}
+.big .big-unit{font-size:.5em;font-weight:400;white-space:nowrap}
 .med{font-size:16px;font-weight:500;font-family:var(--font-mono)}
 .cv{color:#0F6E56}.ct{color:#854F0B}
 @media(prefers-color-scheme:dark){.cv{color:#5DCAA5}.ct{color:#EF9F27}}
@@ -1227,6 +1228,8 @@ LOCS.forEach(l=>{const o=document.createElement('option');o.value=l.id;o.textCon
 
 function gL(){return LOCS.find(x=>x.id===loc);}
 function fmt(n,d=0){return Number(n.toFixed(d)).toLocaleString('en-GB');}
+// Currency display: takes an already-formatted number string; negatives render as \u2212\u00A3123 (never \u00A3-123)
+function gbp(numStr){numStr=String(numStr);return(numStr.charAt(0)==='-'&&!/^-0(\.0+)?$/.test(numStr))?'\u2212\u00A3'+numStr.slice(1):'\u00A3'+numStr.replace(/^-/,'');}
 function vden(p){return Math.round(1950/p);}
 function wSum(a,s,e){let t=0;for(let i=s;i<=e;i++)t+=a[i];return t;}
 function vFactor(prof,prices){const t=prof.reduce((a,b)=>a+b,0);return t?prof.reduce((s,v,i)=>s+v*prices[i],0)/t:0;}
@@ -1305,7 +1308,8 @@ function compute(){
   uPeaks();
   const snetEl=document.getElementById('s-net');
   const snet=l.vbpv-l.tbpv;
-  snetEl.textContent=(snet>=0?'+':'')+fmt(snet)+' kWh/kWp/yr';
+  snetEl.textContent=(snet>=0?'+':'')+fmt(snet);
+  const snetU=document.createElement('span');snetU.className='big-unit';snetU.textContent=' kWh/kWp/yr';snetEl.appendChild(snetU);
   snetEl.style.color=snet>=0?C.v:'#E24B4A';
   uRevenue(l,mwv,mwt,hav,hat);
   uBess(mwv,mwt);
@@ -1338,19 +1342,19 @@ function uRevenue(l,mwv,mwt,hav,hat){
   const vfA=vFactor(PR.annual.vbpv,prices),tfA=vFactor(PR.annual.tbpv,prices);
   const vfW=vFactor(PR.winter.vbpv,prices),tfW=vFactor(PR.winter.tbpv,prices);
   const pct=(vfA/tfA-1)*100;const rv=mwv*vfA,rt=mwt*tfA;const gap=rv-rt;
-  document.getElementById('rv-vf').textContent='£'+vfA.toFixed(2);
-  document.getElementById('rv-tf').textContent='£'+tfA.toFixed(2);
+  document.getElementById('rv-vf').textContent=gbp(vfA.toFixed(2));
+  document.getElementById('rv-tf').textContent=gbp(tfA.toFixed(2));
   const rpEl=document.getElementById('rv-prem');rpEl.textContent=(pct>=0?'+':'')+pct.toFixed(1)+'%';rpEl.style.color=pct>=0?C.v:'#E24B4A';
   const rgEl=document.getElementById('rv-gap');rgEl.textContent=(gap>=0?'+':'\u2212')+'£'+fmt(Math.round(Math.abs(gap)));rgEl.style.color=gap>=0?C.v:'#E24B4A';
   document.getElementById('rv-gap-s').textContent=(gap>=0?'VBPV earns more per year than TBPV':'TBPV earns more per year than VBPV')+' at project scale';
-  document.getElementById('rv-v-ann').textContent='£'+fmt(Math.round(rv));
-  document.getElementById('rv-t-ann').textContent='£'+fmt(Math.round(rt));
+  document.getElementById('rv-v-ann').textContent=gbp(fmt(Math.round(rv)));
+  document.getElementById('rv-t-ann').textContent=gbp(fmt(Math.round(rt)));
   document.getElementById('rv-v-mwh').textContent=fmt(mwv);
   document.getElementById('rv-t-mwh').textContent=fmt(mwt);
-  document.getElementById('rv-v-ef').textContent='£'+vfA.toFixed(2);
-  document.getElementById('rv-t-ef').textContent='£'+tfA.toFixed(2);
-  document.getElementById('rv-v-wvf').textContent='£'+vfW.toFixed(2);
-  document.getElementById('rv-t-wvf').textContent='£'+tfW.toFixed(2);
+  document.getElementById('rv-v-ef').textContent=gbp(vfA.toFixed(2));
+  document.getElementById('rv-t-ef').textContent=gbp(tfA.toFixed(2));
+  document.getElementById('rv-v-wvf').textContent=gbp(vfW.toFixed(2));
+  document.getElementById('rv-t-wvf').textContent=gbp(tfW.toFixed(2));
 
   // Agricultural value calculations
   const cropHa=+document.getElementById('a-crop').value||350;
@@ -1377,16 +1381,16 @@ function uRevenue(l,mwv,mwt,hav,hat){
   // Update DOM
   const agGreen=dk?'#5DCAA5':'#3B6D11';
   const agAdv=document.getElementById('ag-adv');
-  agAdv.textContent=(advPerHa>=0?'+':'')+'£'+fmt(Math.round(advPerHa));
+  agAdv.textContent=(advPerHa>=0?'+':'')+gbp(fmt(Math.round(advPerHa)));
   agAdv.style.color=advPerHa>=0?agGreen:'#E24B4A';
-  document.getElementById('ag-v-comb').textContent='£'+fmt(Math.round(vCombPerHa));
-  document.getElementById('ag-t-comb').textContent='£'+fmt(Math.round(tCombPerHa));
-  document.getElementById('ag-total').textContent='£'+fmt(Math.round(vTotalIncome));
-  document.getElementById('ag-v-sol').textContent='£'+fmt(Math.round(rv));
-  document.getElementById('ag-v-crop').textContent='£'+fmt(Math.round(vCropTotal));
-  document.getElementById('ag-v-tot').textContent='£'+fmt(Math.round(vTotalIncome));
-  document.getElementById('ag-t-sol').textContent='£'+fmt(Math.round(rt));
-  document.getElementById('ag-t-tot').textContent='£'+fmt(Math.round(rt));
+  document.getElementById('ag-v-comb').textContent=gbp(fmt(Math.round(vCombPerHa)));
+  document.getElementById('ag-t-comb').textContent=gbp(fmt(Math.round(tCombPerHa)));
+  document.getElementById('ag-total').textContent=gbp(fmt(Math.round(vTotalIncome)));
+  document.getElementById('ag-v-sol').textContent=gbp(fmt(Math.round(rv)));
+  document.getElementById('ag-v-crop').textContent=gbp(fmt(Math.round(vCropTotal)));
+  document.getElementById('ag-v-tot').textContent=gbp(fmt(Math.round(vTotalIncome)));
+  document.getElementById('ag-t-sol').textContent=gbp(fmt(Math.round(rt)));
+  document.getElementById('ag-t-tot').textContent=gbp(fmt(Math.round(rt)));
 }
 
 function uBess(mwv,mwt){
@@ -1402,12 +1406,12 @@ function uBess(mwv,mwt){
   const vPb=vRv>0?vCx/vRv:99,tPb=tRv>0?tCx/tRv:99;
   document.getElementById('b-v-mwh').textContent=vBm.toFixed(1)+' MWh';
   document.getElementById('b-t-mwh').textContent=tBm.toFixed(1)+' MWh';
-  const svEl=document.getElementById('b-save');svEl.textContent='£'+((tCx-vCx)/1e6).toFixed(2)+'M';svEl.style.color=tCx>vCx?C.v:'#E24B4A';
-  document.getElementById('b-spread').textContent='£'+spread+'/MWh';
-  document.getElementById('b-v-cx').textContent='£'+(vCx/1e6).toFixed(2)+'M';
-  document.getElementById('b-t-cx').textContent='£'+(tCx/1e6).toFixed(2)+'M';
-  document.getElementById('b-v-rv').textContent='£'+fmt(Math.round(vRv/1000))+'k';
-  document.getElementById('b-t-rv').textContent='£'+fmt(Math.round(tRv/1000))+'k';
+  const svEl=document.getElementById('b-save');svEl.textContent=gbp(((tCx-vCx)/1e6).toFixed(2))+'M';svEl.style.color=tCx>vCx?C.v:'#E24B4A';
+  document.getElementById('b-spread').textContent=gbp(spread)+'/MWh';
+  document.getElementById('b-v-cx').textContent=gbp((vCx/1e6).toFixed(2))+'M';
+  document.getElementById('b-t-cx').textContent=gbp((tCx/1e6).toFixed(2))+'M';
+  document.getElementById('b-v-rv').textContent=gbp(fmt(Math.round(vRv/1000)))+'k';
+  document.getElementById('b-t-rv').textContent=gbp(fmt(Math.round(tRv/1000)))+'k';
   document.getElementById('b-v-pb').textContent=vPb<30?vPb.toFixed(1)+' yr':'>30 yr';
   document.getElementById('b-t-pb').textContent=tPb<30?tPb.toFixed(1)+' yr':'>30 yr';
 }
@@ -1516,7 +1520,7 @@ function uCharts(l,mwv,mwt){
     CHS.r=new Chart(rc.getContext('2d'),{type:'bar',data:{labels:MO,datasets:[
       {label:'VBPV £/yr',data:vRM,backgroundColor:dk?'rgba(93,202,165,.75)':'rgba(15,110,86,.75)',borderRadius:2},
       {label:'TBPV £/yr',data:tRM,backgroundColor:dk?'rgba(250,199,117,.75)':'rgba(186,117,23,.75)',borderRadius:2},
-    ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{...tt,callbacks:{label:ctx=>` ${ctx.dataset.label}: \u00A3${ctx.parsed.y.toLocaleString('en-GB')}`}}},scales:{x:{...ax,ticks:{...ax.ticks,autoSkip:false,font:{size:10}}},y:{...ax,min:0,ticks:{...ax.ticks,callback:v=>'\u00A3'+Math.round(v/1000)+'k'},title:{display:true,text:'Revenue £',color:C.tk,font:{size:11}}}}}}); }
+    ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{...tt,callbacks:{label:ctx=>` ${ctx.dataset.label}: ${gbp(ctx.parsed.y.toLocaleString('en-GB'))}`}}},scales:{x:{...ax,ticks:{...ax.ticks,autoSkip:false,font:{size:10}}},y:{...ax,min:0,ticks:{...ax.ticks,callback:v=>gbp(Math.round(v/1000))+'k'},title:{display:true,text:'Revenue £',color:C.tk,font:{size:11}}}}}}); }
 
   // BESS cashflow chart
   dC('b');
@@ -1540,7 +1544,7 @@ function uCharts(l,mwv,mwt){
         responsive:true,maintainAspectRatio:false,
         bessAnnot:{vCx,tCx,Cv:C.v,Ct:C.t},
         interaction:{mode:'index',intersect:false},
-        plugins:{legend:{display:false},tooltip:{...tt,callbacks:{title:ctx=>'Year '+ctx[0].label,label:ctx=>` ${ctx.dataset.label}: \u00A3${(ctx.parsed.y/1e6).toFixed(2)}M`}}},
+        plugins:{legend:{display:false},tooltip:{...tt,callbacks:{title:ctx=>'Year '+ctx[0].label,label:ctx=>` ${ctx.dataset.label}: ${gbp((ctx.parsed.y/1e6).toFixed(2))}M`}}},
         scales:{
           x:{...ax,title:{display:true,text:'Year',color:C.tk,font:{size:12}},ticks:{...ax.ticks,font:{size:12}}},
           y:{...ax,ticks:{color:C.tk,font:{size:12},maxTicksLimit:7,callback:v=>{const m=v/1e6;return(m>=0?'\u00A3':'\u2212\u00A3')+Math.abs(m).toFixed(1)+'M';}},title:{display:true,text:'Cumulative cashflow',color:C.tk,font:{size:11}}}
