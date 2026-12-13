@@ -75,6 +75,11 @@
   @media(max-width:720px){.nav__links{display:none!important}.nav__hamburger{display:flex!important}}
     .page-hero__sub{color:rgba(255,255,255,.85)!important}
     .page-hero__label{color:rgba(255,255,255,.75)!important}
+    .compare-links{max-width:820px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2rem}
+    .compare-links h2{font-size:1.25rem;margin-bottom:.75rem}
+    .compare-links ul{list-style:none;padding:0;margin:0}
+    .compare-links li{margin-bottom:.5rem}
+    .compare-links a{text-decoration:underline}
   </style>
 </head>
 <body class="page-body">
@@ -386,47 +391,32 @@
     </div>
   </section>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="site-footer__grid">
-        <div class="site-footer__brand">
-          <img src="HTST_Logo_Blue_transparent.png" alt="Harvesting the Sun Twice" class="site-footer__logo">
-          <p>A UK-wide advocacy campaign promoting Vertical Bifacial Photovoltaic (VBPV) agrivoltaic systems as the evidence-based alternative to conventional solar in the UK&rsquo;s planning pipeline.</p>
-          <a href="mailto:harvestingthesuntwice@gmail.com" class="site-footer__email">harvestingthesuntwice@gmail.com</a>
-          <a href="https://harvestingthesuntwice.org" class="site-footer__url">harvestingthesuntwice.org</a>
-        </div>
-        <div class="site-footer__col">
-          <h2>Evidence</h2>
-          <ul>
-            <li><a href="technology.html">Technology Comparison</a></li>
-            <li><a href="compare.html">Side-by-Side Comparison</a></li>
-            <li><a href="agriculture.html">Agricultural Benefits</a></li>
-            <li><a href="grid.html">Grid Benefits</a></li>
-            <li><a href="library.html">Research Sources</a></li>
-            <li><a href="methodology.html">Methodology</a></li>
-          </ul>
-        </div>
-        <div class="site-footer__col">
-          <h2>Campaign</h2>
-          <ul>
-            <li><a href="implementation.html">Policy Pathway</a></li>
-            <li><a href="contact.html">Contact Us</a></li>
-            <li><a href="cookies.html">Cookies</a></li>
-          </ul>
-          <h2 style="margin-top:20px;">Key Research</h2>
-          <ul>
-            <li><a href="sources.html">University of York (2024)</a></li>
-            <li><a href="sources.html">University of Turku (2026)</a></li>
-            <li><a href="sources.html">Sheffield Spatial (2025)</a></li>
-            <li><a href="sources.html">BloombergNEF (2025)</a></li>
-          </ul>
-        </div>
+  <!-- KEY RESEARCH -->
+  <section class="section" style="padding: 48px 0;">
+    <div class="container compare-links">
+      <div>
+        <h2>Key Research</h2>
+        <ul>
+          <li><a href="sources.html#york">University of York (2024)</a></li>
+          <li><a href="library.html#turku-2026">University of Turku (2026)</a></li>
+          <li><a href="sources.html#sheffield">Sheffield Spatial (2025)</a></li>
+          <li><a href="sources.html#bloombergnef">BloombergNEF (2025)</a></li>
+        </ul>
       </div>
-      <div class="site-footer__base">
-        <p>&copy; 2026 Harvesting the Sun Twice. Campaign Director: Paul Bird. | All data claims sourced from peer-reviewed research and verified 2025 industry benchmarks. <a href="methodology.html">View methodology.</a></p>
+      <div>
+        <h2>Explore Further</h2>
+        <ul>
+          <li><a href="agriculture.html">Agricultural Benefits</a></li>
+          <li><a href="grid.html">Grid Benefits</a></li>
+          <li><a href="implementation.html">Policy Pathway</a></li>
+          <li><a href="methodology.html">Methodology</a></li>
+          <li><a href="contact.html">Contact Us</a></li>
+        </ul>
       </div>
     </div>
-  </footer>
+  </section>
+
+  <div id="footer-placeholder"></div>
   <script src="js/nav-footer.js"></script>
 </body>
 </html>

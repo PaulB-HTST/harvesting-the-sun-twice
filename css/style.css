@@ -849,6 +849,7 @@ em { font-style: italic; }
 }
 
 /* ---- Sources list ---- */
+.source-entry, .doc-card { scroll-margin-top: calc(var(--nav-h) + 1rem); } /* clear the fixed nav on #links */
 .source-entry {
   border-bottom: 1px solid var(--rule);
   padding: 1.75rem 0;
@@ -964,7 +965,6 @@ em { font-style: italic; }
   color: var(--straw);
   margin-bottom: 1rem;
 }
-.site-footer__col h2 { font-size: 1.1rem; font-weight: 600; } /* compare.html footer */
 .footer__col ul { list-style: none; }
 .footer__col ul li { margin-bottom: 0.5rem; }
 .footer__col ul a {
