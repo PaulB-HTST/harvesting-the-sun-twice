@@ -955,7 +955,7 @@ em { font-style: italic; }
   margin-bottom: 0.3rem;
 }
 .footer__contact a:hover { color: var(--gold); }
-.footer__col h4 {
+.footer__col h2 {
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 0.78rem;
   font-weight: 600;
@@ -964,6 +964,7 @@ em { font-style: italic; }
   color: var(--straw);
   margin-bottom: 1rem;
 }
+.site-footer__col h2 { font-size: 1.1rem; font-weight: 600; } /* compare.html footer */
 .footer__col ul { list-style: none; }
 .footer__col ul li { margin-bottom: 0.5rem; }
 .footer__col ul a {

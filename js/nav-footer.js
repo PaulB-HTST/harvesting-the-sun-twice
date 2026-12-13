@@ -60,7 +60,7 @@ footerEl.innerHTML = `
 <p>A UK campaign advocating for Vertical Bifacial PV agrivoltaic systems on Best and Most Versatile agricultural land.</p>
 </div>
 <div class="footer__col">
-<h4>Explore</h4>
+<h2>Explore</h2>
 <ul>
 <li><a href="/technology.html">Technology</a></li>
 <li><a href="/compare.html">Compare</a></li>
@@ -70,14 +70,14 @@ footerEl.innerHTML = `
 </ul>
 </div>
 <div class="footer__col">
-<h4>Tools</h4>
+<h2>Tools</h2>
 <ul>
 <li><a href="/dashboard.html">Analysis Tool</a></li>
 <li><a href="/map.html">Pipeline Map</a></li>
 </ul>
 </div>
 <div class="footer__col footer__contact">
-<h4>Contact</h4>
+<h2>Contact</h2>
 <a href="mailto:harvestingthesuntwice@gmail.com">harvestingthesuntwice@gmail.com</a>
 <p style="font-size:0.8rem;color:var(--stone-on-dark);margin:0.75rem 0 0.15rem">Campaign Director: Paul Bird</p>
 <p style="font-size:0.8rem;color:var(--stone-on-dark);margin:0">Sawtry, Cambridgeshire</p>
