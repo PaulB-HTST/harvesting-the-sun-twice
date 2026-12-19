@@ -282,7 +282,7 @@ flex-shrink: 0; line-height: 1.6;
 <span id="repd-status" style="font-size:11px;color:var(--mist);">Loading REPD sites…</span>
 </div>
 <div style="font-size:10.5px;color:var(--sage);font-style:italic;">
-REPD Q4 Jan 2026 · Natural England ALC · Next REPD update: ~August 2026 ·
+REPD Q4 Jan 2026 · Natural England provisional ALC ·
 <a href="/sources.html" style="color:var(--gold);">Evidence Library →</a>
 </div>
 </div>
@@ -337,7 +337,7 @@ REPD Q4 Jan 2026 · Natural England ALC · Next REPD update: ~August 2026 ·
 <div><span style="display:inline-block;width:11px;height:11px;background:#888;border-radius:2px;vertical-align:middle;margin-right:5px;"></span>Not Surveyed</div>
 <div><span style="display:inline-block;width:11px;height:11px;background:#FED586;border-radius:2px;vertical-align:middle;margin-right:5px;"></span>Non-Agricultural</div>
 <div><span style="display:inline-block;width:11px;height:11px;background:#FF907C;border-radius:2px;vertical-align:middle;margin-right:5px;"></span>Urban</div>
-<div style="margin-top:4px;font-style:italic;font-size:9.5px;color:var(--stone);">© Natural England. Provisional 1:250,000. Not for site decisions.</div>
+<div style="margin-top:4px;font-style:italic;font-size:9.5px;color:var(--stone);">© Natural England. Provisional 1:250,000. Does not split grade 3. Not for site decisions.</div>
 </div>
 
 </div><!-- /alc-controls -->
@@ -348,7 +348,7 @@ REPD Q4 Jan 2026 · Natural England ALC · Next REPD update: ~August 2026 ·
 <div>
 <div class="sec">BMV Farmland Highlight</div>
 <div style="font-size:10.5px;color:var(--stone,#777);margin-bottom:7px;line-height:1.5">
-Best &amp; Most Versatile land (Grades 1, 2 &amp; 3a) — the planning threshold for irreversible loss.
+Best &amp; Most Versatile land (Grades 1, 2 &amp; 3a) — the planning threshold for irreversible loss. This provisional map does not split grade 3, so only grades 1 and 2 are certain BMV.
 </div>
 <label class="cb-row" id="bmv-toggle-row" style="cursor:pointer;padding:5px 7px;border-radius:4px;background:var(--straw,#f5edcc);border:1.5px solid var(--gold,#c9a84c)">
 <input type="checkbox" id="bmv-toggle">
@@ -357,7 +357,7 @@ Best &amp; Most Versatile land (Grades 1, 2 &amp; 3a) — the planning threshold
 <div id="bmv-legend" style="display:none;margin-top:6px;font-size:10.5px;line-height:1.8;color:var(--graphite,#444)">
 <div><span style="display:inline-block;width:12px;height:12px;background:#3CE1FE;border:2px solid #fff;border-radius:2px;margin-right:5px;vertical-align:middle"></span>Grade 1 — Best</div>
 <div><span style="display:inline-block;width:12px;height:12px;background:#C1FAFE;border:2px solid #fff;border-radius:2px;margin-right:5px;vertical-align:middle"></span>Grade 2 — Very Good</div>
-<div><span style="display:inline-block;width:12px;height:12px;background:#B2FE99;border:2px solid #fff;border-radius:2px;margin-right:5px;vertical-align:middle"></span>Grade 3a — Good</div>
+<div><span style="display:inline-block;width:12px;height:12px;background:#B2FE99;border:2px solid #fff;border-radius:2px;margin-right:5px;vertical-align:middle"></span>Grade 3 — may be BMV (3a) or not (3b). A site survey is needed.</div>
 <div style="margin-top:4px;font-style:italic;color:var(--stone,#888)">All other grades dimmed to 15%</div>
 </div>
 <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--rule);">
@@ -777,7 +777,7 @@ function alcGradeDesc(grade) {
   if (/grade\s*2\b/.test(g)) return 'Very Good (BMV)';
   if (/grade\s*3a/.test(g))  return 'Good (BMV)';
   if (/grade\s*3b/.test(g))  return 'Moderate';
-  if (/grade\s*3\b/.test(g)) return 'Good/Moderate';
+  if (/grade\s*3\b/.test(g)) return 'Good/Moderate (3a or 3b; this map cannot tell)';
   if (/grade\s*4\b/.test(g)) return 'Poor';
   if (/grade\s*5\b/.test(g)) return 'Very Poor';
   return '';
@@ -794,10 +794,12 @@ function floodZoneDesc(zone) {
 // VBPV score from the three data points
 function computeVBPVScore(alc, flood, solar) {
   var isBMV     = /grade\s*(1|2|3a)/i.test(alc.grade || '');
+  var isMaybeBMV = /^\s*grade\s*3\s*$/i.test(alc.grade || '');  // unsplit grade 3: may be 3a (BMV) or 3b
   var isFlood   = (flood.zone || 0) >= 2;
   var isHighDif = (solar.diffuseFraction || 0) > 0.50;
   return {
     alc:    isBMV   ? 1 : 0,
+    alcMaybe: isMaybeBMV,
     flood:  isFlood ? 1 : 0,
     diffuse: isHighDif ? 1 : 0,
     total:  (isBMV ? 1 : 0) + (isFlood ? 1 : 0) + (isHighDif ? 1 : 0)
@@ -843,6 +845,7 @@ function buildFullPopup(s, alc, flood, solar, score) {
 
   var factors = [];
   if (score.alc)    factors.push('BMV land (Grades 1/2/3a)');
+  else if (score.alcMaybe) factors.push('Grade 3: may be BMV (3a) or not (3b). Site survey needed. Not counted in the score.');
   if (score.flood)  factors.push('Flood Zone 2/3 — ideal for agrivoltaics');
   if (score.diffuse) factors.push('High diffuse fraction — favours VBPV');
 
@@ -1035,7 +1038,10 @@ alcPolygons.forEach(({layer})=>{if(map.hasLayer(layer))layer.setStyle({fillOpaci
 document.getElementById('alc-cbs').addEventListener('change',applyALCFilters);
 
 // ── BMV Highlight ─────────────────────────────────────────────────────────────
-const BMU_GRADES=new Set(['Grade 1','Grade 2','Grade 3']);
+// The provisional ALC map does not split grade 3 into 3a (BMV) and 3b (not BMV).
+// Grades 1 and 2 are certain BMV. Grade 3 is shown separately as 'may be BMV'.
+const BMV_GRADES=new Set(['Grade 1','Grade 2']);
+const MAYBE_BMV_GRADES=new Set(['Grade 3']);
 function applyBMVHighlight(){
 bmvHighlight=document.getElementById('bmv-toggle').checked;
 document.getElementById('bmv-legend').style.display=bmvHighlight?'block':'none';
@@ -1044,10 +1050,11 @@ document.getElementById('bmv-toggle-row').style.background=bmvHighlight?'var(--g
 if (activeOverlay !== 'alc') return;
 alcPolygons.forEach(({bucket,layer})=>{
 if(bmvHighlight){
-if(BMV_GRADES.has(bucket))layer.setStyle({fillOpacity:alcOpacity,opacity:0.9,weight:1.5,color:'#fff200'});
-else layer.setStyle({fillOpacity:0.15,opacity:0.15});
+if(BMV_GRADES.has(bucket))layer.setStyle({fillOpacity:alcOpacity,opacity:0.9,weight:1.5,color:'#fff200',dashArray:null});
+else if(MAYBE_BMV_GRADES.has(bucket))layer.setStyle({fillOpacity:alcOpacity*0.6,opacity:0.8,weight:1.2,color:'#f59e0b',dashArray:'4 3'});
+else layer.setStyle({fillOpacity:0.15,opacity:0.15,dashArray:null});
 }else{
-layer.setStyle({fillOpacity:alcOpacity,opacity:0.4,weight:0.3,color:alcFill(bucket)});
+layer.setStyle({fillOpacity:alcOpacity,opacity:0.4,weight:0.3,color:alcFill(bucket),dashArray:null});
 }
 });
 }
