@@ -297,8 +297,8 @@ REPD Q4 Jan 2026 · Natural England provisional ALC ·
 <div>
   <div class="sec">Map Overlay</div>
   <div class="rb-group" id="overlay-rbs">
-    <label class="rb-row"><input type="radio" name="overlay" value="none" checked> None</label>
-    <label class="rb-row"><input type="radio" name="overlay" value="alc"> Agricultural Land Classification</label>
+    <label class="rb-row"><input type="radio" name="overlay" value="none"> None</label>
+    <label class="rb-row"><input type="radio" name="overlay" value="alc" checked> Agricultural Land Classification</label>
     <label class="rb-row"><input type="radio" name="overlay" value="flood"> Flood Risk (Zones 2 &amp; 3)</label>
     <label class="rb-row"><input type="radio" name="overlay" value="surfacewater"> Surface Water Risk</label>
   </div>
@@ -606,7 +606,9 @@ map.on('zoomend', updateOverlayNotice);
   map.on('zoomend', function() { zd.textContent = 'Level ' + map.getZoom(); });
 }());
 
+var userPickedOverlay = false;
 document.getElementById('overlay-rbs').addEventListener('change', function(e) {
+  userPickedOverlay = true;
   setOverlay(e.target.value);
 });
 
@@ -673,11 +675,13 @@ pane: 'alcPane',
 style: feat => { const g = (feat.properties.ALC_GRADE||feat.properties.Grade||'').toString().trim(); return {fillColor:alcFill(g),fillOpacity:alcOpacity,color:alcFill(g),weight:0.3,opacity:0.4}; },
 onEachFeature: (feat,lyr) => { const g = feat.properties.ALC_GRADE||feat.properties.Grade||'Unknown'; lyr.bindPopup('<div class="pt">ALC '+esc(g)+'</div>'+pr('Grade',g)); }
 });
-// Store layer but do NOT add to map — ALC overlay is off by default
+// Store layer; it is added by setOverlay('alc') once loading finishes
 alcPolygons.push({bucket,layer});
 });
 window.alcLayer = { remove: function() { alcPolygons.forEach(function(p) { if (map.hasLayer(p.layer)) map.removeLayer(p.layer); }); } };
 if (statusEl) statusEl.textContent = '✓ 6769 sites loaded · ALC: ' + data.features.length + ' polygons loaded';
+// ALC is the default overlay: show it as soon as the polygons are ready, unless the visitor has already chosen another.
+if (!userPickedOverlay) { setOverlay('alc'); }
 } catch(err) {
 if (statusEl) statusEl.textContent = '✓ 6769 sites loaded (REPD Q1 2026) · ALC unavailable';
 console.warn('ALC fetch failed:', err);
