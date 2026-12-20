@@ -269,7 +269,7 @@ flex-shrink: 0; line-height: 1.6;
 <!-- Page intro strip -->
 <div class="map-intro">
 <div>
-<div class="map-intro__title">\u2600 UK Solar Pipeline &amp; Agricultural Land Classification</div>
+<div class="map-intro__title">&#9728; UK Solar Pipeline &amp; Agricultural Land Classification</div>
 <div class="map-intro__sub">REPD Q4 Jan 2026 · Natural England ALC</div>
 </div>
 <div class="map-intro__note">Every dot is a real UK solar planning application. ALC grade shading loads automatically — no action needed. Click any dot for site details. Data: <a href="/sources.html">Evidence Library →</a></div>
@@ -419,7 +419,7 @@ Best &amp; Most Versatile land (Grades 1, 2 &amp; 3a) — the planning threshold
 <div class="map-footer">
 Data: <a href="https://www.gov.uk/government/publications/renewable-energy-planning-database-monthly-extract" target="_blank">REPD Q4 Jan 2026</a> ·
 <a href="https://environment.data.gov.uk/dataset/af1b847b-037b-4772-9c31-7edf584522aa" target="_blank">Natural England ALC</a> ·
-Map © <a href="https://carto.com/" target="_blank">CARTO</a> / OpenStreetMap ·
+Map © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors ·
 <a href="sources.html">Campaign Evidence Library →</a>
 </div>
 
@@ -501,11 +501,8 @@ document.getElementById('nsip-toggle').addEventListener('change', function() {
 if (this.checked) { if (nsipLayerGroup) nsipLayerGroup.addTo(map); }
 else { if (nsipLayerGroup) map.removeLayer(nsipLayerGroup); }
 });
-const baseVoyager=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-{attribution:'&copy; <a href="https://carto.com/">CARTO</a> &copy; OpenStreetMap',subdomains:'abcd',maxZoom:19}).addTo(map);
 const baseOSM=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-{attribution:'&copy; OpenStreetMap contributors',maxZoom:19});
-L.control.layers({'CARTO Voyager':baseVoyager,'OpenStreetMap':baseOSM},{},{position:'topright',collapsed:true}).addTo(map);
+{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',maxZoom:19}).addTo(map);
 
 map.createPane('alcPane'); map.getPane('alcPane').style.zIndex=350; map.getPane('alcPane').style.pointerEvents='none';
 map.createPane('solarPane'); map.getPane('solarPane').style.zIndex=450;
